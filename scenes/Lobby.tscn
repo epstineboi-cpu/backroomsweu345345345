@@ -1,0 +1,95 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/Lobby.gd" id="1"]
+
+[node name="Lobby" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.14, 0.13, 0.09, 1)
+
+[node name="VBox" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -260.0
+offset_right = 200.0
+offset_bottom = 260.0
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "MULTIPLAYER"
+horizontal_alignment = 1
+
+[node name="HostRow" type="HBoxContainer" parent="VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HostButton" type="Button" parent="VBox/HostRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(150, 56)
+text = "HOST"
+
+[node name="PinDisplay" type="Label" parent="VBox/HostRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(230, 56)
+vertical_alignment = 1
+text = "PIN: ----"
+
+[node name="JoinRow" type="HBoxContainer" parent="VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PinEntry" type="LineEdit" parent="VBox/JoinRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(110, 56)
+max_length = 4
+placeholder_text = "PIN"
+
+[node name="IpEntry" type="LineEdit" parent="VBox/JoinRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(150, 56)
+placeholder_text = "Host IP (LAN)"
+
+[node name="JoinButton" type="Button" parent="VBox/JoinRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(110, 56)
+text = "JOIN"
+
+[node name="InfoLabel" type="Label" parent="VBox"]
+layout_mode = 2
+autowrap_mode = 3
+horizontal_alignment = 1
+
+[node name="PlayerList" type="ItemList" parent="VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(400, 160)
+
+[node name="StartButton" type="Button" parent="VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(400, 60)
+text = "START GAME"
+
+[node name="BackButton" type="Button" parent="VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(400, 50)
+text = "BACK"
+
+[connection signal="pressed" from="VBox/HostRow/HostButton" to="." method="_on_host_pressed"]
+[connection signal="pressed" from="VBox/JoinRow/JoinButton" to="." method="_on_join_pressed"]
+[connection signal="pressed" from="VBox/StartButton" to="." method="_on_start_pressed"]
+[connection signal="pressed" from="VBox/BackButton" to="." method="_on_back_pressed"]
