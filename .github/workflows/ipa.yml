@@ -1,0 +1,56 @@
+name: Build iOS IPA
+
+on:
+  push:
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: "4.3"   # must match the version your project was made in
+
+jobs:
+  build-ios:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Godot and export templates
+        run: |
+          BASE="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          curl -L -o godot.zip "$BASE/Godot_v${GODOT_VERSION}-stable_macos.universal.zip"
+          unzip -q godot.zip
+          echo "GODOT_BIN=$PWD/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+
+          curl -L -o templates.tpz "$BASE/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -q templates.tpz -d tpl
+          TDIR="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$TDIR"
+          mv tpl/templates/* "$TDIR/"
+
+      - name: Import project
+        run: "$GODOT_BIN" --headless --import
+
+      - name: Export Xcode project
+        run: |
+          "$GODOT_BIN" --headless --export-release "iOS"
+          XCPROJ=$(find . -name "*.xcodeproj" -not -path "./.git/*" | head -n 1)
+          if [ -z "$XCPROJ" ]; then echo "No .xcodeproj produced"; exit 1; fi
+          echo "XCPROJ=$XCPROJ" >> "$GITHUB_ENV"
+
+      - name: Build unsigned archive
+        run: |
+          SCHEME=$(basename "$XCPROJ" .xcodeproj)
+          xcodebuild -project "$XCPROJ" -scheme "$SCHEME" -configuration Release \
+            -sdk iphoneos -archivePath build/app.xcarchive archive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+
+      - name: Package IPA
+        run: |
+          APP=$(find build/app.xcarchive/Products/Applications -maxdepth 1 -name "*.app" | head -n 1)
+          mkdir -p Payload out
+          cp -R "$APP" Payload/
+          zip -qr out/Backrooms.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Backrooms-ipa
+          path: out/Backrooms.ipa
